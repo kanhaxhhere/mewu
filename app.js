@@ -390,11 +390,15 @@ $('#logout-btn').addEventListener('click', async () => {
 
 supabase.auth.onAuthStateChange(async (event, session) => {
   state.session = session;
+
   if (session) {
-    await bootApp();
-  } else {
-    teardownApp();
+    const errBox = $('#login-error');
+    errBox.textContent = 'LOGIN SUCCESS — session received!';
+    errBox.classList.remove('hidden');
+    return;
   }
+
+  teardownApp();
 });
 
 /* ---------------------------------------------------------------------
