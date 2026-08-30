@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>MewU — just you & me.</title>
+<meta name="theme-color" content="#8C5B6B" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="description" content="MewU — a private space for two." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div id="app">
+
+  <div id="banner" data-hidden="true"></div>
+  <div id="toast"></div>
+
+  <!-- ================= LOGIN ================= -->
+  <section id="screen-login">
+    <div class="login-hero">
+      <div class="wordmark">Me<span class="paw-dot">🐾</span>U</div>
+      <p class="tagline">just you & me.</p>
+    </div>
+
+    <form id="login-form" class="login-form">
+      <div id="login-error" class="login-error hidden"></div>
+      <input class="field" type="text" id="login-username" placeholder="Username" autocomplete="username" required />
+      <input class="field" type="password" id="login-password" placeholder="Password" autocomplete="current-password" required />
+      <button type="submit" class="btn btn-primary btn-block" id="login-submit">Login</button>
+    </form>
+
+    <div class="encryption-note">
+      <span class="paw-mark"></span>
+      <span>Messages in MewU are end-to-end encrypted. Only you and the other person can ever read them — not even MewU's servers can.</span>
+    </div>
+
+    <p class="login-switch">
+      New here? <button type="button" id="show-create-account">Create account</button>
+    </p>
+  </section>
+
+  <!-- ================= CREATE ACCOUNT (invite only) ================= -->
+  <section id="screen-create-account" class="hidden" style="padding: 32px 28px; display:flex; flex-direction:column; gap:16px; flex:1;">
+    <button id="back-to-login" class="icon-btn" style="align-self:flex-start;">←</button>
+    <h2 style="font-family:var(--font-display); margin:0;">Create account</h2>
+    <p style="color:var(--ink-soft); font-size:0.85rem; margin-top:-10px;">MewU is invite-only. You'll need the invite code shared between Anand & Bhavuu to finish setup.</p>
+    <form id="create-account-form" class="login-form">
+      <div id="create-error" class="login-error hidden"></div>
+      <input class="field" id="ca-username" placeholder="Username (anand or bhavuu)" required />
+      <input class="field" id="ca-email" type="email" placeholder="Email" required />
+      <input class="field" id="ca-password" type="password" placeholder="Password" required minlength="8" />
+      <input class="field" id="ca-invite" placeholder="Invite code" required />
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+  </section>
+
+  <!-- ================= MAIN APP ================= -->
+  <div id="main-app" class="hidden" style="display:flex; flex-direction:column; flex:1; min-height:0;">
+
+    <header class="topbar">
+      <div class="wordmark">Me<span class="paw-dot">🐾</span>U</div>
+      <button class="icon-btn" id="open-notifications" aria-label="Notifications">
+        🔔<span id="notif-badge" class="badge-dot hidden"></span>
+      </button>
+    </header>
+
+    <main id="screens">
+
+      <!-- ---- HOME ---- -->
+      <section id="screen-home" class="screen">
+        <div class="section-title">Stories & Notes</div>
+        <div class="stories-row" id="stories-row"></div>
+        <div class="notes-row" id="notes-row"></div>
+        <div class="section-title">Feed</div>
+        <div class="feed" id="feed-list">
+          <div class="center-loader">
+            <span class="paw-trail"><span>🐾</span><span>🐾</span><span>🐾</span></span>
+            Loading your little world...
+          </div>
+        </div>
+      </section>
+
+      <!-- ---- MESSAGES LIST ---- -->
+      <section id="screen-messages" class="screen hidden">
+        <div class="section-title">Messages</div>
+        <div id="conversation-entry"></div>
+      </section>
+
+      <!-- ---- CHAT ---- -->
+      <section id="screen-chat" class="screen hidden" style="display:flex; flex-direction:column; padding-bottom:0;">
+        <div class="chat-header">
+          <button class="icon-btn" id="chat-back">←</button>
+          <div class="avatar-ring">
+            <span class="avatar-ring-inner">
+              <img class="avatar" id="chat-avatar" width="38" height="38" src="" alt="" />
+            </span>
+          </div>
+          <div class="chat-header-meta">
+            <span class="name" id="chat-name">Bhavuu</span>
+            <span class="sub"><span class="status-dot" id="chat-status-dot"></span> <span id="chat-status-text">Offline</span></span>
+          </div>
+          <span class="encryption-chip">🔒 E2E</span>
+        </div>
+        <div id="chat-scroll" style="flex:1; overflow-y:auto;"></div>
+        <div class="typing-row hidden" id="typing-indicator">Bhavuu is typing…</div>
+        <div id="reply-preview-bar" class="reply-preview-bar hidden">
+          <span id="reply-preview-text"></span>
+          <button id="cancel-reply">✕</button>
+        </div>
+        <form class="chat-input-bar" id="chat-form">
+          <button type="button" class="icon-btn" id="attach-media">📎</button>
+          <button type="button" class="icon-btn" id="emoji-toggle">😊</button>
+          <textarea id="chat-input" rows="1" placeholder="Type a message…"></textarea>
+          <button type="submit" class="send-btn" id="chat-send" disabled>➤</button>
+        </form>
+        <input type="file" id="chat-media-input" accept="image/*,video/*" class="hidden" />
+      </section>
+
+      <!-- ---- NOTIFICATIONS ---- -->
+      <section id="screen-notifications" class="screen hidden">
+        <div class="section-title">Notifications</div>
+        <div id="notifications-list"></div>
+      </section>
+
+      <!-- ---- PROFILE ---- -->
+      <section id="screen-profile" class="screen hidden">
+        <div class="profile-head">
+          <div class="avatar-ring"><span class="avatar-ring-inner"><img class="avatar" id="profile-avatar" width="92" height="92" src="" alt="" /></span></div>
+          <div class="display-name" id="profile-display-name">—</div>
+          <div class="username" id="profile-username">@—</div>
+          <p class="bio" id="profile-bio"></p>
+        </div>
+        <div class="profile-actions">
+          <button class="btn btn-ghost btn-block" id="edit-profile-btn">Edit profile</button>
+          <button class="btn btn-ghost" id="theme-toggle-btn">🌙</button>
+          <button class="btn btn-ghost" id="logout-btn">Logout</button>
+        </div>
+        <div class="section-title">Posts</div>
+        <div class="profile-grid" id="profile-grid"></div>
+      </section>
+
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-screen="home" aria-label="Home">🏠</button>
+      <button class="nav-btn" data-screen="messages" aria-label="Messages">💬</button>
+      <button class="nav-btn create-btn" id="open-create" aria-label="Create">＋</button>
+      <button class="nav-btn" data-screen="notifications" aria-label="Notifications">🔔</button>
+      <button class="nav-btn" data-screen="profile" aria-label="Profile">👤</button>
+    </nav>
+  </div>
+
+  <!-- ================= CREATE SHEET ================= -->
+  <div class="sheet-backdrop" id="create-sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>Create</h3>
+      <button class="create-option" data-create="post"><span class="opt-icon">📸</span> New Post</button>
+      <button class="create-option" data-create="story"><span class="opt-icon">⭕</span> New Story</button>
+      <button class="create-option" data-create="note"><span class="opt-icon">📝</span> New Note</button>
+    </div>
+  </div>
+
+  <!-- ================= NEW POST SHEET ================= -->
+  <div class="sheet-backdrop" id="post-sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>New post</h3>
+      <form class="sheet-form" id="post-form">
+        <label class="media-preview-box" id="post-media-box">
+          <span>Tap to add a photo or video 🐱</span>
+          <input type="file" accept="image/*,video/*" class="hidden" id="post-media-input" />
+        </label>
+        <textarea class="field" id="post-caption" rows="3" placeholder="Write a caption… try @mentioning"></textarea>
+        <button type="submit" class="btn btn-primary btn-block">Share</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= NEW STORY SHEET ================= -->
+  <div class="sheet-backdrop" id="story-sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>New story</h3>
+      <div style="display:flex; gap:10px; margin-bottom:14px;">
+        <button class="btn btn-ghost" data-story-type="image">📷 Photo</button>
+        <button class="btn btn-ghost" data-story-type="video">🎥 Video</button>
+        <button class="btn btn-ghost" data-story-type="text">🔤 Text</button>
+      </div>
+      <form class="sheet-form" id="story-form">
+        <label class="media-preview-box hidden" id="story-media-box">
+          <span>Tap to choose media</span>
+          <input type="file" accept="image/*,video/*" class="hidden" id="story-media-input" />
+        </label>
+        <textarea class="field hidden" id="story-text-input" rows="4" placeholder="Say something…"></textarea>
+        <input class="field" id="story-caption" placeholder="Add a caption (optional)" />
+        <button type="submit" class="btn btn-primary btn-block">Share story</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= NEW NOTE SHEET ================= -->
+  <div class="sheet-backdrop" id="note-sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>New note</h3>
+      <form class="sheet-form" id="note-form">
+        <input class="field" id="note-text" maxlength="60" placeholder="Good luck for today ❤️" required />
+        <p style="font-size:0.72rem; color:var(--ink-soft); margin:0;">Visible for 24 hours, only to you two.</p>
+        <button type="submit" class="btn btn-primary btn-block">Post note</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= EDIT PROFILE SHEET ================= -->
+  <div class="sheet-backdrop" id="edit-profile-sheet-backdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3>Edit profile</h3>
+      <form class="sheet-form" id="edit-profile-form">
+        <label class="media-preview-box" id="edit-avatar-box" style="min-height:110px; max-width:110px; border-radius:50%; margin:0 auto;">
+          <span style="font-size:0.7rem;">Change photo</span>
+          <input type="file" accept="image/*" class="hidden" id="edit-avatar-input" />
+        </label>
+        <input class="field" id="edit-display-name" placeholder="Display name" />
+        <input class="field" id="edit-username" placeholder="Username" />
+        <textarea class="field" id="edit-bio" rows="3" placeholder="Bio"></textarea>
+        <button type="submit" class="btn btn-primary btn-block">Save changes</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MENTION SUGGESTIONS ================= -->
+  <div id="mention-suggestions" class="hidden" style="position:fixed; z-index:150; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-md); box-shadow:var(--shadow-pop); overflow:hidden;"></div>
+
+  <!-- ================= STORY VIEWER (fullscreen) ================= -->
+  <div id="story-viewer" class="hidden">
+    <div class="story-progress-row" id="story-progress-row"></div>
+    <div class="story-top">
+      <img class="avatar" id="story-viewer-avatar" width="30" height="30" src="" alt="" />
+      <span id="story-viewer-name" style="color:#fff; font-weight:700; font-size:0.85rem;"></span>
+      <span id="story-viewer-time" style="color:rgba(255,255,255,0.7); font-size:0.75rem;"></span>
+      <button class="close-story" id="close-story-viewer">✕</button>
+    </div>
+    <div class="story-media-wrap" id="story-media-wrap">
+      <div class="story-tap-zones"><div class="zone" id="story-prev-zone"></div><div class="zone" id="story-next-zone"></div></div>
+    </div>
+    <div class="story-caption hidden" id="story-viewer-caption"></div>
+    <div class="story-reply-bar">
+      <input type="text" id="story-reply-input" placeholder="Reply to this story…" />
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
