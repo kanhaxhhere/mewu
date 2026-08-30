@@ -401,58 +401,57 @@ supabase.auth.onAuthStateChange(async (event, session) => {
    7. BOOT / TEARDOWN
    --------------------------------------------------------------------- */
 async function bootApp() {
-  setBanner('connecting', 'Connecting…');
-  $('#screen-login').classList.add('hidden');
-  $('#screen-create-account').classList.add('hidden');
-  $('#main-app').classList.remove('hidden');
+  try {
+    setBanner('connecting', 'Connecting…');
 
-  const uid = state.session.user.id;
+    $('#screen-login').classList.add('hidden');
+    $('#screen-create-account').classList.add('hidden');
+    $('#main-app').classList.remove('hidden');
 
-  const { data: profiles, error } = await supabase.from('profiles').select('*');
-  if (error || !profiles) {
-    setBanner('offline', 'Could not load your profile. Check your connection.');
-    return;
+    const uid = state.session?.user?.id;
+
+    if (!uid) {
+      throw new Error('No authenticated user session found.');
+    }
+
+    const { data: profiles, error: profileError } =
+      await supabase.from('profiles').select('*');
+
+    if (profileError) {
+      throw new Error(`Profiles: ${profileError.message}`);
+    }
+
+    if (!profiles || profiles.length === 0) {
+      throw new Error('No profiles were returned.');
+    }
+
+    state.me = profiles.find((p) => p.id === uid);
+    state.other = profiles.find((p) => p.id !== uid);
+
+    if (!state.me) {
+      throw new Error('Your authenticated UID is not present in profiles.');
+    }
+
+    if (!state.other) {
+      throw new Error('The other MewU user profile was not found.');
+    }
+
+    renderProfileScreen();
+
+    setBanner('connected', 'Connected');
+
+  } catch (err) {
+    console.error('MewU bootApp error:', err);
+
+    $('#main-app').classList.add('hidden');
+    $('#screen-login').classList.remove('hidden');
+
+    const errBox = $('#login-error');
+    errBox.textContent = `MewU error: ${err.message}`;
+    errBox.classList.remove('hidden');
+
+    setBanner('offline', 'Connection error');
   }
-  state.me = profiles.find((p) => p.id === uid);
-  state.other = profiles.find((p) => p.id !== uid);
-
-  if (!state.me) {
-    showToast('This account is not authorized for MewU.');
-    await supabase.auth.signOut();
-    return;
-  }
-
-  renderProfileScreen();
-
-  const { data: convo } = await supabase
-    .from('conversations')
-    .select('id')
-    .or(`and(user_a.eq.${state.me.id},user_b.eq.${state.other.id}),and(user_a.eq.${state.other.id},user_b.eq.${state.me.id})`)
-    .maybeSingle();
-
-  if (convo) {
-    state.conversationId = convo.id;
-  } else {
-    const { data: created } = await supabase
-      .from('conversations')
-      .insert({ user_a: state.me.id, user_b: state.other.id })
-      .select('id')
-      .single();
-    state.conversationId = created?.id ?? null;
-  }
-
-  state.sharedKey = await Crypto.establishSharedKey(state.me.id, state.other.id);
-  state.safetyNumber = state.sharedKey ? Crypto.lastSafetyNumber : null;
-  if (!state.sharedKey) {
-    showToast(`Waiting for ${state.other.username} to log in once to finish setting up encryption.`);
-  }
-
-  setupPresence();
-  await Promise.all([loadFeed(), loadStories(), loadNotes(), loadNotifications()]);
-  subscribeRealtime();
-
-  setBanner('connected', 'Connected');
-  setTimeout(() => setBanner('connected', ''), 1200);
 }
 
 function teardownApp() {
