@@ -337,17 +337,28 @@ $('#login-form').addEventListener('submit', async (e) => {
 };
 
 const email = EMAIL_BY_USERNAME[username];
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-  submitBtn.disabled = false;
-  submitBtn.textContent = 'Login';
+errBox.textContent = 'Trying to login…';
+errBox.classList.remove('hidden');
 
-  if (error) {
-    errBox.textContent = 'Incorrect username or password.';
-    errBox.classList.remove('hidden');
-  }
-  // onAuthStateChange handles the successful case.
-});
+console.log('LOGIN ATTEMPT', { username, email });
+
+const { data, error } =
+  await supabase.auth.signInWithPassword({ email, password });
+
+console.log('LOGIN RESULT', { data, error });
+
+submitBtn.disabled = false;
+submitBtn.textContent = 'Login';
+
+if (error) {
+  errBox.textContent = `LOGIN ERROR: ${error.message}`;
+  errBox.classList.remove('hidden');
+  return;
+}
+
+errBox.textContent = 'SUPABASE LOGIN SUCCESS!';
+errBox.classList.remove('hidden');
 
 $('#create-account-form').addEventListener('submit', async (e) => {
   e.preventDefault();
