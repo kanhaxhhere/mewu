@@ -331,7 +331,12 @@ $('#login-form').addEventListener('submit', async (e) => {
 
   // Usernames map to a fixed internal email domain chosen at setup time
   // (see README) so Anand & Bhavuu never have to remember an email.
-  const email = `${username}@mewu.internal`;
+  const EMAIL_BY_USERNAME = {
+  anand: 'anand25raj1106@gmail.com',
+  bhavuu: 'anandoffice268@gmail.com'
+};
+
+const email = EMAIL_BY_USERNAME[username];
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   submitBtn.disabled = false;
